@@ -5,18 +5,22 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import di.appModule
+import org.koin.core.context.startKoin
+import org.koin.core.context.GlobalContext.get
 import ui.MazeApp
 import viewmodel.MazeViewModel
 
 /**
  * Application entry point.
- *
- * ViewModel is created here (outside Compose) so it survives window recompositions.
- * We call [MazeViewModel.shutdown] when the window closes to cancel all coroutines
- * cleanly — this is the top-level structured concurrency boundary.
  */
 fun main() = application {
-    val viewModel = MazeViewModel()
+    // Initialize Dependency Injection
+    startKoin {
+        modules(appModule)
+    }
+
+    val viewModel: MazeViewModel = get().get()
 
     // Eagerly generate first maze so the app is not blank on launch
     viewModel.newMaze()

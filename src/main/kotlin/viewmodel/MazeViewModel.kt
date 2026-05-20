@@ -27,7 +27,9 @@ import java.util.concurrent.atomic.AtomicInteger
  *     propagates cancellation cooperatively through ensureActive() / delay() calls
  *     inside each solver, giving us safe teardown without force-killing threads.
  */
-class MazeViewModel {
+class MazeViewModel(
+    private val solverRegistry: Map<AlgorithmType, MazeSolver>
+) {
 
     // ── Scopes ────────────────────────────────────────────────────────────────
     val viewModelScope = CoroutineScope(
@@ -41,16 +43,6 @@ class MazeViewModel {
 
     // ── Benchmarking counters ─────────────────────────────────────────────────
     private val coroutineJobCounter = AtomicInteger(0)
-
-    // ── Algorithm registry ────────────────────────────────────────────────────
-    private val solverRegistry: Map<AlgorithmType, MazeSolver> = mapOf(
-        AlgorithmType.BFS               to BFSSolver(),
-        AlgorithmType.DFS               to DFSSolver(),
-        AlgorithmType.ASTAR             to AStarSolver(),
-        AlgorithmType.DIJKSTRA          to DijkstraSolver(),
-        AlgorithmType.GREEDY_BFS        to GreedyBestFirstSolver(),
-        AlgorithmType.BIDIRECTIONAL_BFS to BidirectionalBFSSolver()
-    )
 
     // ─────────────────────────────────────────────────────────────────────────
     // Public API — called from UI event handlers
