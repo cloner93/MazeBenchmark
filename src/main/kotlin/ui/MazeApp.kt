@@ -71,6 +71,7 @@ fun MazeApp(viewModel: MazeViewModel) {
                 onNewMaze = { viewModel.newMaze() },
                 onSolve = { viewModel.solve() },
                 onAlgorithmSelected = { viewModel.selectAlgorithm(it) },
+                onComplexitySelected = { viewModel.setMazeComplexity(it) },
                 onDelayChanged = { viewModel.setStepDelay(it) },
                 onSizeChanged = { viewModel.setMazeSize(it) },
                 modifier = Modifier

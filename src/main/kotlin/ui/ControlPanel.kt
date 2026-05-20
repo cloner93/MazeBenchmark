@@ -32,6 +32,7 @@ fun ControlPanel(
     onNewMaze: () -> Unit,
     onSolve: () -> Unit,
     onAlgorithmSelected: (AlgorithmType) -> Unit,
+    onComplexitySelected: (model.MazeComplexity) -> Unit,
     onDelayChanged: (Long) -> Unit,
     onSizeChanged: (Int) -> Unit,
     modifier: Modifier = Modifier
@@ -58,6 +59,16 @@ fun ControlPanel(
         AlgorithmSelector(
             selected = state.selectedAlgorithm,
             onSelect = onAlgorithmSelected,
+            enabled = state.status != SolverStatus.SOLVING
+        )
+
+        HorizontalDivider(color = MazeColors.Border)
+
+        // ── Maze Complexity ───────────────────────────────────────────────────
+        SectionLabel("MAZE TYPE")
+        ComplexitySelector(
+            selected = state.mazeComplexity,
+            onSelect = onComplexitySelected,
             enabled = state.status != SolverStatus.SOLVING
         )
 
@@ -235,6 +246,73 @@ private fun AlgorithmSelector(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ComplexitySelector(
+    selected: model.MazeComplexity,
+    onSelect: (model.MazeComplexity) -> Unit,
+    enabled: Boolean
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            model.MazeComplexity.entries.forEach { complexity ->
+                val isSelected = complexity == selected
+                val interaction = remember { MutableInteractionSource() }
+                val isHovered by interaction.collectIsHoveredAsState()
+
+                val bgColor by animateColorAsState(
+                    when {
+                        isSelected -> MazeColors.BtnPrimary.copy(alpha = 0.25f)
+                        isHovered && enabled -> MazeColors.SurfaceElevated
+                        else -> Color.Transparent
+                    },
+                    animationSpec = tween(150)
+                )
+                val borderColor by animateColorAsState(
+                    if (isSelected) MazeColors.Accent.copy(alpha = 0.8f)
+                    else MazeColors.Border,
+                    animationSpec = tween(150)
+                )
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(bgColor)
+                        .border(1.dp, borderColor, RoundedCornerShape(4.dp))
+                        .hoverable(interaction)
+                        .clickable(enabled = enabled) { onSelect(complexity) }
+                        .padding(vertical = 8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = when (complexity) {
+                            model.MazeComplexity.SINGLE_PATH -> "1"
+                            model.MazeComplexity.MULTIPLE_PATHS -> "N"
+                            model.MazeComplexity.UNSOLVABLE -> "0"
+                        },
+                        color = if (isSelected) MazeColors.Accent else MazeColors.TextPrimary,
+                        fontSize = 12.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                        fontFamily = FontFamily.Monospace
+                    )
+                }
+            }
+        }
+
+        // Tiny label explaining the symbols
+        Text(
+            text = "0: No Path | 1: Perfect | N: Multiple",
+            color = MazeColors.TextMuted,
+            fontSize = 8.sp,
+            fontFamily = FontFamily.Monospace,
+            modifier = Modifier.padding(top = 2.dp)
+        )
     }
 }
 
