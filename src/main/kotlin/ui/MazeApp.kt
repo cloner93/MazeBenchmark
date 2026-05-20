@@ -81,7 +81,7 @@ fun MazeApp(viewModel: MazeViewModel) {
             // MIDDLE — Comparison table (only when data exists)
             if (appState.benchmarkResults.isNotEmpty()) {
                 BenchmarkComparisonTable(
-                    results = appState.benchmarkResults.takeLast(4),
+                    results = appState.benchmarkResults,
                     modifier = Modifier
                         .width(300.dp)
                         .fillMaxHeight()
