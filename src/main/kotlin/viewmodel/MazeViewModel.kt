@@ -3,6 +3,7 @@ package viewmodel
 import algorithms.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.sync.withLock
 import maze.MazeGenerator
 import model.*
 import utils.BenchmarkRunner
