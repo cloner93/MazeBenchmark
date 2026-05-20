@@ -2,45 +2,46 @@ package utils
 
 import model.BenchmarkResult
 import model.SolveResult
+import java.lang.management.ManagementFactory
+import java.lang.management.ThreadMXBean
 
 /**
  * Utility object for JVM memory benchmarking.
  *
  * Strategy:
- *  1. Request GC to establish a clean heap baseline.
- *  2. Record used-heap before execution.
- *  3. After execution, request GC again then record used-heap.
- *  4. Delta = post - pre (negative deltas are clamped to 0 — they indicate
- *     GC collected more than the algorithm allocated, which is fine).
- *
- * This is an approximation: the JVM GC is not deterministic and
- * `System.gc()` is only a hint. For production profiling use JFR or async-profiler.
+ *  Uses ThreadMXBean to measure bytes allocated by the current thread.
+ *  This is much more accurate than System.gc() as it doesn't depend on
+ *  non-deterministic GC behavior and only measures allocations from the
+ *  relevant thread(s).
  */
 object MemoryBenchmark {
 
-    private val runtime: Runtime get() = Runtime.getRuntime()
+    private val threadMXBean: ThreadMXBean = ManagementFactory.getThreadMXBean()
 
-    private fun usedMemory(): Long {
-        val rt = runtime
-        return rt.totalMemory() - rt.freeMemory()
-    }
-
-    /** Force GC and return current used heap in bytes. */
-    fun baseline(): Long {
-        repeat(2) {
-            runtime.gc()
-            Thread.sleep(10)
+    init {
+        if (threadMXBean is com.sun.management.ThreadMXBean) {
+            if (threadMXBean.isThreadAllocatedMemorySupported) {
+                threadMXBean.isThreadAllocatedMemoryEnabled = true
+            }
         }
-        return usedMemory()
     }
 
-    /** Measure delta since [beforeBytes] was recorded (after GC). */
+    private fun getAllocatedBytes(): Long {
+        return if (threadMXBean is com.sun.management.ThreadMXBean && threadMXBean.isThreadAllocatedMemoryEnabled) {
+            threadMXBean.getThreadAllocatedBytes(Thread.currentThread().id)
+        } else {
+            // Fallback to heap usage if ThreadAllocatedMemory is not available
+            val runtime = Runtime.getRuntime()
+            runtime.totalMemory() - runtime.freeMemory()
+        }
+    }
+
+    /** Returns current allocated bytes for the calling thread. */
+    fun baseline(): Long = getAllocatedBytes()
+
+    /** Measure delta since [beforeBytes] was recorded. */
     fun delta(beforeBytes: Long): Long {
-        repeat(2) {
-            runtime.gc()
-            Thread.sleep(10)
-        }
-        val after = usedMemory()
+        val after = getAllocatedBytes()
         return maxOf(0L, after - beforeBytes)
     }
 }
