@@ -108,6 +108,12 @@ data class BenchmarkResult(
 // ─────────────────────────────────────────────────────────────────────────────
 enum class SolverStatus { IDLE, SOLVING, SOLVED, UNSOLVABLE, CANCELLED }
 
+enum class MazeComplexity(val displayName: String) {
+    SINGLE_PATH("Single Solution (Perfect)"),
+    MULTIPLE_PATHS("Multiple Paths (Braid)"),
+    UNSOLVABLE("No Solution (Blocked)")
+}
+
 data class AppState(
     val grid: MazeGrid? = null,
     /** Holds separate grids for concurrent comparison mode. */
@@ -116,7 +122,8 @@ data class AppState(
     val selectedAlgorithm: AlgorithmType = AlgorithmType.BFS,
     val benchmarkResults: List<BenchmarkResult> = emptyList(),
     val stepDelayMs: Long = 30L,
-    val mazeSize: Int = 25                // grid is mazeSize × mazeSize
+    val mazeSize: Int = 25,               // grid is mazeSize × mazeSize
+    val mazeComplexity: MazeComplexity = MazeComplexity.SINGLE_PATH
 )
 
 enum class AlgorithmType(val displayName: String) {
