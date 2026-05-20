@@ -2,6 +2,8 @@ package ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -16,76 +18,105 @@ import viewmodel.MazeViewModel
 
 /**
  * MazeApp — root composable.
- *
- * Layout (fixed 3-pane):
- *
- *  ┌─────────────────────────────────────────┐
- *  │  ┌──────────┐  ┌───────────────────────┐│
- *  │  │ Control  │  │   Maze Canvas         ││
- *  │  │  Panel   │  │                       ││
- *  │  │ (240dp)  │  │   (fills remaining)   ││
- *  │  └──────────┘  └───────────────────────┘│
- *  │  ┌──────────────────────────────────────┘
- *  │  │  Log Viewer  (200dp tall)             │
- *  │  └──────────────────────────────────────┘
- *  └─────────────────────────────────────────┘
- *
- * State collection strategy:
- *   - [appState] is collected as Compose State — every emission triggers smart
- *     recomposition only where the state actually changed.
- *   - [logLines] is accumulated in a SnapshotStateList — appending to it causes
- *     only the LogViewer to recompose (not the canvas).
  */
 @Composable
 fun MazeApp(viewModel: MazeViewModel) {
 
     val appState by viewModel.appState.collectAsState()
 
-    Column(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(MazeColors.Background)
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+            .padding(12.dp)
     ) {
-        // ── Top row: Control Panel + Benchmark Table + Maze Canvas ──────────────────────────────
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            // LEFT — Control panel (fixed width)
-            ControlPanel(
-                state = appState,
-                onNewMaze = { viewModel.newMaze() },
-                onSolve = { viewModel.solve() },
-                onAlgorithmSelected = { viewModel.selectAlgorithm(it) },
-                onComplexitySelected = { viewModel.setMazeComplexity(it) },
-                onDelayChanged = { viewModel.setStepDelay(it) },
-                onSizeChanged = { viewModel.setMazeSize(it) },
-                modifier = Modifier
-                    .width(230.dp)
-                    .fillMaxHeight()
-            )
+        val isWideScreen = maxWidth > 950.dp
 
-            // MIDDLE — Comparison table (only when data exists)
-            if (appState.benchmarkResults.isNotEmpty()) {
-                BenchmarkComparisonTable(
-                    results = appState.benchmarkResults,
+        if (isWideScreen) {
+            // ── WIDE SCREEN: Horizontal Layout ────────────────────────────────────────
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                // LEFT — Control panel (fixed width)
+                ControlPanel(
+                    state = appState,
+                    onNewMaze = { viewModel.newMaze() },
+                    onSolve = { viewModel.solve() },
+                    onAlgorithmSelected = { viewModel.selectAlgorithm(it) },
+                    onComplexitySelected = { viewModel.setMazeComplexity(it) },
+                    onDelayChanged = { viewModel.setStepDelay(it) },
+                    onSizeChanged = { viewModel.setMazeSize(it) },
                     modifier = Modifier
-                        .width(300.dp)
+                        .width(230.dp)
+                        .fillMaxHeight()
+                )
+
+                // MIDDLE — Comparison table
+                if (appState.benchmarkResults.isNotEmpty()) {
+                    BenchmarkComparisonTable(
+                        results = appState.benchmarkResults,
+                        modifier = Modifier
+                            .width(300.dp)
+                            .fillMaxHeight()
+                    )
+                }
+
+                // RIGHT — Maze visualization
+                MazePanelWithHeader(
+                    state = appState,
+                    modifier = Modifier
+                        .weight(1f)
                         .fillMaxHeight()
                 )
             }
+        } else {
+            // ── NARROW SCREEN: Vertical Layout ────────────────────────────────────────
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 280.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    // Control panel (taking part of the top area)
+                    ControlPanel(
+                        state = appState,
+                        onNewMaze = { viewModel.newMaze() },
+                        onSolve = { viewModel.solve() },
+                        onAlgorithmSelected = { viewModel.selectAlgorithm(it) },
+                        onComplexitySelected = { viewModel.setMazeComplexity(it) },
+                        onDelayChanged = { viewModel.setStepDelay(it) },
+                        onSizeChanged = { viewModel.setMazeSize(it) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
+                    )
 
-            // RIGHT — Maze visualization
-            MazePanelWithHeader(
-                state = appState,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-            )
+                    // Benchmark table (side by side with control panel in narrow mode if space allows, 
+                    // or we could stack it. Let's stack it for true vertical layout).
+                }
+
+                // Maze (taking middle area)
+                MazePanelWithHeader(
+                    state = appState,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                )
+
+                // Benchmark table at bottom
+                if (appState.benchmarkResults.isNotEmpty()) {
+                    BenchmarkComparisonTable(
+                        results = appState.benchmarkResults,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 200.dp)
+                    )
+                }
+            }
         }
     }
 }
