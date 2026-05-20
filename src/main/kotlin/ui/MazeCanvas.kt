@@ -57,6 +57,8 @@ fun MazeCanvas(
             for (row in 0 until grid.rows) {
                 for (col in 0 until grid.cols) {
                     val state = grid[row, col]
+                    if (state == CellState.OPEN) continue // Skip background cells
+                    
                     val x = offsetX + col * cellSize + gap
                     val y = offsetY + row * cellSize + gap
                     val w = cellSize - gap * 2
