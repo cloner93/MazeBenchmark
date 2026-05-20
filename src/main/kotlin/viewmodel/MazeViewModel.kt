@@ -65,9 +65,10 @@ class MazeViewModel {
     fun newMaze() {
         cancelSolve()
         viewModelScope.launch(CoroutineName("NewMaze")) {
+            val state = _appState.value
             log("═══════════════════════════════════════════")
-            log("  Generating new ${_appState.value.mazeSize}×${_appState.value.mazeSize} maze…")
-            val grid = MazeGenerator.generate(_appState.value.mazeSize)
+            log("  Generating new ${state.mazeSize}×${state.mazeSize} maze (${state.mazeComplexity.displayName})…")
+            val grid = MazeGenerator.generate(state.mazeSize, state.mazeComplexity)
             _appState.update { it.copy(grid = grid, status = SolverStatus.IDLE, benchmarkResults = emptyList(), multiGrids = emptyMap()) }
             log("  Maze ready. Start=(${grid.start.row},${grid.start.col})  End=(${grid.end.row},${grid.end.col})")
             log("═══════════════════════════════════════════")
@@ -141,6 +142,11 @@ class MazeViewModel {
 
     fun setMazeSize(size: Int) {
         _appState.update { it.copy(mazeSize = size) }
+    }
+
+    fun setMazeComplexity(complexity: MazeComplexity) {
+        _appState.update { it.copy(mazeComplexity = complexity) }
+        log("  Maze complexity set to: ${complexity.displayName}")
     }
 
     fun cancelSolve() {
