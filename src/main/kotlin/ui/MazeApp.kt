@@ -100,6 +100,7 @@ fun MazeApp(viewModel: MazeViewModel) {
         // ── Bottom — Log viewer ───────────────────────────────────────────────
         LogViewer(
             lines = logLines,
+            onClear = { logLines.clear() },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(200.dp)

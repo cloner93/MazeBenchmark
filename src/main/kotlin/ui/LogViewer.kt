@@ -31,6 +31,7 @@ import ui.theme.MazeColors
 @Composable
 fun LogViewer(
     lines: List<String>,
+    onClear: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
@@ -56,19 +57,33 @@ fun LogViewer(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "ALGORITHM LOG",
+                    color = MazeColors.TextMuted,
+                    fontSize = 9.sp,
+                    fontFamily = FontFamily.Monospace,
+                    letterSpacing = 2.sp,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = "${lines.size} lines",
+                    color = MazeColors.TextMuted,
+                    fontSize = 9.sp,
+                    fontFamily = FontFamily.Monospace
+                )
+            }
+
             Text(
-                text = "ALGORITHM LOG",
-                color = MazeColors.TextMuted,
+                text = "CLEAR",
+                color = MazeColors.Accent,
                 fontSize = 9.sp,
                 fontFamily = FontFamily.Monospace,
-                letterSpacing = 2.sp,
-                fontWeight = FontWeight.Medium
-            )
-            Text(
-                text = "${lines.size} lines",
-                color = MazeColors.TextMuted,
-                fontSize = 9.sp,
-                fontFamily = FontFamily.Monospace
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(4.dp))
+                    .clickable { onClear() }
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
             )
         }
 
