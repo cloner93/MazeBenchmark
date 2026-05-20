@@ -33,6 +33,7 @@ fun ControlPanel(
     onSolve: () -> Unit,
     onAlgorithmSelected: (AlgorithmType) -> Unit,
     onComplexitySelected: (model.MazeComplexity) -> Unit,
+    onGeneratorSelected: (model.GeneratorType) -> Unit,
     onDelayChanged: (Long) -> Unit,
     onSizeChanged: (Int) -> Unit,
     modifier: Modifier = Modifier
@@ -59,6 +60,16 @@ fun ControlPanel(
         AlgorithmSelector(
             selected = state.selectedAlgorithm,
             onSelect = onAlgorithmSelected,
+            enabled = state.status != SolverStatus.SOLVING
+        )
+
+        HorizontalDivider(color = MazeColors.Border)
+
+        // ── Maze Generator ────────────────────────────────────────────────────
+        SectionLabel("GENERATOR")
+        GeneratorSelector(
+            selected = state.generatorType,
+            onSelect = onGeneratorSelected,
             enabled = state.status != SolverStatus.SOLVING
         )
 
@@ -244,6 +255,59 @@ private fun AlgorithmSelector(
                             .background(MazeColors.Accent, RoundedCornerShape(50))
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GeneratorSelector(
+    selected: model.GeneratorType,
+    onSelect: (model.GeneratorType) -> Unit,
+    enabled: Boolean
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        model.GeneratorType.entries.forEach { gen ->
+            val isSelected = gen == selected
+            val interaction = remember { MutableInteractionSource() }
+            val isHovered by interaction.collectIsHoveredAsState()
+
+            val bgColor by animateColorAsState(
+                when {
+                    isSelected -> MazeColors.BtnPrimary.copy(alpha = 0.25f)
+                    isHovered && enabled -> MazeColors.SurfaceElevated
+                    else -> Color.Transparent
+                },
+                animationSpec = tween(150)
+            )
+            val borderColor by animateColorAsState(
+                if (isSelected) MazeColors.Accent.copy(alpha = 0.8f)
+                else MazeColors.Border,
+                animationSpec = tween(150)
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(bgColor)
+                    .border(1.dp, borderColor, RoundedCornerShape(4.dp))
+                    .hoverable(interaction)
+                    .clickable(enabled = enabled) { onSelect(gen) }
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = when(gen) {
+                        model.GeneratorType.DFS -> "DFS (Winding)"
+                        model.GeneratorType.PRIMS -> "Prim's (Radial)"
+                    },
+                    color = if (isSelected) MazeColors.Accent else MazeColors.TextPrimary,
+                    fontSize = 10.sp,
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                    fontFamily = FontFamily.Monospace
+                )
             }
         }
     }

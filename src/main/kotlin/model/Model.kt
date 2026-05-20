@@ -114,6 +114,11 @@ enum class MazeComplexity(val displayName: String) {
     UNSOLVABLE("No Solution (Blocked)")
 }
 
+enum class GeneratorType(val displayName: String) {
+    DFS("Recursive Backtracking (DFS)"),
+    PRIMS("Randomized Prim's")
+}
+
 data class AppState(
     val grid: MazeGrid? = null,
     /** Holds separate grids for concurrent comparison mode. */
@@ -123,7 +128,8 @@ data class AppState(
     val benchmarkResults: List<BenchmarkResult> = emptyList(),
     val stepDelayMs: Long = 30L,
     val mazeSize: Int = 25,               // grid is mazeSize × mazeSize
-    val mazeComplexity: MazeComplexity = MazeComplexity.SINGLE_PATH
+    val mazeComplexity: MazeComplexity = MazeComplexity.SINGLE_PATH,
+    val generatorType: GeneratorType = GeneratorType.DFS
 )
 
 enum class AlgorithmType(val displayName: String) {

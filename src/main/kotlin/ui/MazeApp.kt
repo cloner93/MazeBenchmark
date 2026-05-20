@@ -45,6 +45,7 @@ fun MazeApp(viewModel: MazeViewModel) {
                     onSolve = { viewModel.solve() },
                     onAlgorithmSelected = { viewModel.selectAlgorithm(it) },
                     onComplexitySelected = { viewModel.setMazeComplexity(it) },
+                    onGeneratorSelected = { viewModel.setGeneratorType(it) },
                     onDelayChanged = { viewModel.setStepDelay(it) },
                     onSizeChanged = { viewModel.setMazeSize(it) },
                     modifier = Modifier
@@ -87,6 +88,7 @@ fun MazeApp(viewModel: MazeViewModel) {
                         onSolve = { viewModel.solve() },
                         onAlgorithmSelected = { viewModel.selectAlgorithm(it) },
                         onComplexitySelected = { viewModel.setMazeComplexity(it) },
+                        onGeneratorSelected = { viewModel.setGeneratorType(it) },
                         onDelayChanged = { viewModel.setStepDelay(it) },
                         onSizeChanged = { viewModel.setMazeSize(it) },
                         modifier = Modifier
@@ -99,14 +101,6 @@ fun MazeApp(viewModel: MazeViewModel) {
                     // or we could stack it. Let's stack it for true vertical layout).
                 }
 
-                // Maze (taking middle area)
-                MazePanelWithHeader(
-                    state = appState,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                )
-
                 // Benchmark table at bottom
                 if (appState.benchmarkResults.isNotEmpty()) {
                     BenchmarkComparisonTable(
@@ -116,6 +110,14 @@ fun MazeApp(viewModel: MazeViewModel) {
                             .heightIn(max = 200.dp)
                     )
                 }
+                // Maze (taking middle area)
+                MazePanelWithHeader(
+                    state = appState,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                )
+
             }
         }
     }

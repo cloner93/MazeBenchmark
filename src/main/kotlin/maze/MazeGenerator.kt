@@ -70,10 +70,10 @@ object MazeGenerator {
         // ── Handle complexity ────────────────────────────────────────────────
         when (complexity) {
             MazeComplexity.UNSOLVABLE -> {
-                sealAroundCell(cells, dim, end)
+                MazeUtils.sealAroundCell(cells, dim, end)
             }
             MazeComplexity.MULTIPLE_PATHS -> {
-                addLoops(cells, dim, random)
+                MazeUtils.addLoops(cells, dim, random)
             }
             MazeComplexity.SINGLE_PATH -> {
                 // Standard perfect maze — no changes needed
@@ -87,44 +87,5 @@ object MazeGenerator {
             start = start,
             end   = end
         )
-    }
-
-    /**
-     * Finds walls that separate two open areas and removes a subset of them
-     * to create loops (turning the tree into a graph).
-     */
-    private fun addLoops(cells: IntArray, dim: Int, random: Random) {
-        // Scan internal cells (skipping outer boundary)
-        for (r in 1 until dim - 1) {
-            for (c in 1 until dim - 1) {
-                val idx = r * dim + c
-                if (cells[idx] == CellState.WALL.ordinal) {
-                    // Check if it's a "thin" wall between two OPEN cells
-                    val hOpen = cells[idx - 1] == CellState.OPEN.ordinal && 
-                               cells[idx + 1] == CellState.OPEN.ordinal
-                    val vOpen = cells[idx - dim] == CellState.OPEN.ordinal && 
-                               cells[idx + dim] == CellState.OPEN.ordinal
-                    
-                    // 15% chance to break such a wall
-                    if ((hOpen || vOpen) && random.nextFloat() < 0.15f) {
-                        cells[idx] = CellState.OPEN.ordinal
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * Walls off all open neighbours of [target], making it unreachable.
-     */
-    private fun sealAroundCell(cells: IntArray, dim: Int, target: Cell) {
-        val directions = listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)
-        for ((dr, dc) in directions) {
-            val nr = target.row + dr
-            val nc = target.col + dc
-            if (nr in 0 until dim && nc in 0 until dim) {
-                cells[nr * dim + nc] = CellState.WALL.ordinal
-            }
-        }
     }
 }

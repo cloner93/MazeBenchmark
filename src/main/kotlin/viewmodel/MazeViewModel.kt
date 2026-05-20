@@ -53,7 +53,10 @@ class MazeViewModel(
         cancelSolve()
         viewModelScope.launch(CoroutineName("NewMaze")) {
             val state = _appState.value
-            val grid = MazeGenerator.generate(state.mazeSize, state.mazeComplexity)
+            val grid = when(state.generatorType) {
+                GeneratorType.DFS -> maze.MazeGenerator.generate(state.mazeSize, state.mazeComplexity)
+                GeneratorType.PRIMS -> maze.PrimsGenerator.generate(state.mazeSize, state.mazeComplexity)
+            }
             _appState.update { it.copy(grid = grid, status = SolverStatus.IDLE, benchmarkResults = emptyList(), multiGrids = emptyMap()) }
         }
     }
@@ -170,6 +173,10 @@ class MazeViewModel(
 
     fun setMazeComplexity(complexity: MazeComplexity) {
         _appState.update { it.copy(mazeComplexity = complexity) }
+    }
+
+    fun setGeneratorType(type: GeneratorType) {
+        _appState.update { it.copy(generatorType = type) }
     }
 
     fun cancelSolve() {
