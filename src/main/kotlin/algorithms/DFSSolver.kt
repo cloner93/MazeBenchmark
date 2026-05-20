@@ -100,9 +100,8 @@ class DFSSolver : MazeSolver {
 
             currentGrid = currentGrid.withCells(pathUpdates)
             callbacks.onGridUpdate(currentGrid)
-
-            animationDelay(stepDelayMs)
-        }
+            animationDelay(stepDelayMs, callbacks)
+            }
 
         callbacks.onLog("❌ DFS exhausted all paths — no solution exists")
         return SolveResult.Unsolvable

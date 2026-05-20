@@ -18,7 +18,9 @@ data class SolverCallbacks(
     /** Logs a human-readable event line to the log viewer. */
     val onLog: suspend (String) -> Unit,
     /** Increments the coroutine-job counter in benchmarking metrics. */
-    val onCoroutineJobLaunched: suspend () -> Unit
+    val onCoroutineJobLaunched: suspend () -> Unit,
+    /** Suspension point for pause/step-by-step logic. */
+    val checkPause: suspend () -> Unit
 )
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -122,4 +124,7 @@ fun reconstructPath(cameFrom: Map<Cell, Cell>, start: Cell, end: Cell): List<Cel
 }
 
 /** Suspend delay wrapper so solvers can be paused between steps. */
-suspend fun animationDelay(ms: Long) { if (ms > 0) delay(ms) }
+suspend fun animationDelay(ms: Long, callbacks: SolverCallbacks) {
+    callbacks.checkPause()
+    if (ms > 0) kotlinx.coroutines.delay(ms)
+}

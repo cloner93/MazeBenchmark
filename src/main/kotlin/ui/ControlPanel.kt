@@ -34,6 +34,8 @@ fun ControlPanel(
     onAlgorithmSelected: (AlgorithmType) -> Unit,
     onComplexitySelected: (model.MazeComplexity) -> Unit,
     onGeneratorSelected: (model.GeneratorType) -> Unit,
+    onTogglePause: () -> Unit,
+    onNextStep: () -> Unit,
     onDelayChanged: (Long) -> Unit,
     onSizeChanged: (Int) -> Unit,
     modifier: Modifier = Modifier
@@ -118,13 +120,40 @@ fun ControlPanel(
         )
 
         val isSolving = state.status == SolverStatus.SOLVING
-        AppButton(
-            text = if (isSolving) "⛔  Stop" else "▶  Solve",
-            color = if (isSolving) MazeColors.BtnDanger else MazeColors.BtnPrimary,
-            hoverColor = if (isSolving) MazeColors.BtnDangerHover else MazeColors.BtnPrimaryHover,
-            onClick = onSolve,
-            enabled = state.grid != null
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AppButton(
+                text = if (isSolving) "⛔ Stop" else "▶ Solve",
+                color = if (isSolving) MazeColors.BtnDanger else MazeColors.BtnPrimary,
+                hoverColor = if (isSolving) MazeColors.BtnDangerHover else MazeColors.BtnPrimaryHover,
+                onClick = onSolve,
+                enabled = state.grid != null,
+                modifier = Modifier.weight(1f)
+            )
+            
+            if (isSolving) {
+                AppButton(
+                    text = if (state.isPaused) "▶" else "⏸",
+                    color = MazeColors.BtnNeutral,
+                    hoverColor = MazeColors.BtnNeutralHover,
+                    onClick = onTogglePause,
+                    modifier = Modifier.width(50.dp)
+                )
+                
+                if (state.isPaused) {
+                    AppButton(
+                        text = "⏭",
+                        color = MazeColors.BtnNeutral,
+                        hoverColor = MazeColors.BtnNeutralHover,
+                        onClick = onNextStep,
+                        modifier = Modifier.width(50.dp)
+                    )
+                }
+            }
+        }
 
         HorizontalDivider(color = MazeColors.Border)
 

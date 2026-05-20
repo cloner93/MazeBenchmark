@@ -139,7 +139,8 @@ data class AppState(
     val stepDelayMs: Long = 30L,
     val mazeSize: Int = 25,               // grid is mazeSize × mazeSize
     val mazeComplexity: MazeComplexity = MazeComplexity.SINGLE_PATH,
-    val generatorType: GeneratorType = GeneratorType.DFS
+    val generatorType: GeneratorType = GeneratorType.DFS,
+    val isPaused: Boolean = false
 )
 
 enum class AlgorithmType(val displayName: String) {

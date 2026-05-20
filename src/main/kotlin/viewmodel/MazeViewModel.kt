@@ -44,7 +44,10 @@ class MazeViewModel(
     // ── Benchmarking counters ─────────────────────────────────────────────────
     private val coroutineJobCounter = AtomicInteger(0)
 
-    // ─────────────────────────────────────────────────────────────────────────
+    // ── Step-by-Step synchronization ──────────────────────────────────────────
+    private val stepChannel = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
+
+    // ── Algorithm registry ────────────────────────────────────────────────────
     // Public API — called from UI event handlers
     // ─────────────────────────────────────────────────────────────────────────
 
@@ -106,6 +109,11 @@ class MazeViewModel(
                             onCoroutineJobLaunched = { 
                                 individualJobCounter.incrementAndGet()
                                 coroutineJobCounter.incrementAndGet() 
+                            },
+                            checkPause = {
+                                if (_appState.value.isPaused) {
+                                    stepChannel.receive()
+                                }
                             }
                         )
 
@@ -179,6 +187,17 @@ class MazeViewModel(
         _appState.update { it.copy(generatorType = type) }
     }
 
+    fun togglePause() {
+        _appState.update { it.copy(isPaused = !it.isPaused) }
+        if (!_appState.value.isPaused) {
+            stepChannel.trySend(Unit)
+        }
+    }
+
+    fun nextStep() {
+        stepChannel.trySend(Unit)
+    }
+
     fun cancelSolve() {
         solveJob?.cancel()
         solveJob = null
@@ -209,6 +228,11 @@ class MazeViewModel(
             onLog = { /* No-op */ },
             onCoroutineJobLaunched = {
                 coroutineJobCounter.incrementAndGet()
+            },
+            checkPause = {
+                if (_appState.value.isPaused) {
+                    stepChannel.receive()
+                }
             }
         )
 

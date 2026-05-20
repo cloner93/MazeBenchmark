@@ -91,7 +91,7 @@ class GreedyBestFirstSolver : MazeSolver {
             currentGrid = currentGrid.withCells(pathUpdates)
             callbacks.onGridUpdate(currentGrid)
 
-            animationDelay(stepDelayMs)
+            animationDelay(stepDelayMs, callbacks)
         }
 
         callbacks.onLog("❌ Greedy BFS failed — no path found")

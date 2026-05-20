@@ -46,6 +46,8 @@ fun MazeApp(viewModel: MazeViewModel) {
                     onAlgorithmSelected = { viewModel.selectAlgorithm(it) },
                     onComplexitySelected = { viewModel.setMazeComplexity(it) },
                     onGeneratorSelected = { viewModel.setGeneratorType(it) },
+                    onTogglePause = { viewModel.togglePause() },
+                    onNextStep = { viewModel.nextStep() },
                     onDelayChanged = { viewModel.setStepDelay(it) },
                     onSizeChanged = { viewModel.setMazeSize(it) },
                     modifier = Modifier
@@ -89,6 +91,8 @@ fun MazeApp(viewModel: MazeViewModel) {
                         onAlgorithmSelected = { viewModel.selectAlgorithm(it) },
                         onComplexitySelected = { viewModel.setMazeComplexity(it) },
                         onGeneratorSelected = { viewModel.setGeneratorType(it) },
+                        onTogglePause = { viewModel.togglePause() },
+                        onNextStep = { viewModel.nextStep() },
                         onDelayChanged = { viewModel.setStepDelay(it) },
                         onSizeChanged = { viewModel.setMazeSize(it) },
                         modifier = Modifier

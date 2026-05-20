@@ -92,7 +92,7 @@ class BidirectionalBFSSolver : MazeSolver {
                     }
                 }
                 updateUI()
-                animationDelay(stepDelayMs)
+                animationDelay(stepDelayMs, callbacks)
             }
         }
 
@@ -113,7 +113,7 @@ class BidirectionalBFSSolver : MazeSolver {
                     }
                 }
                 updateUI()
-                animationDelay(stepDelayMs)
+                animationDelay(stepDelayMs, callbacks)
             }
         }
 

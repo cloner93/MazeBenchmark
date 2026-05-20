@@ -104,7 +104,7 @@ class BFSSolver : MazeSolver {
             
             if (foundPath != null) break
 
-            animationDelay(stepDelayMs)
+            animationDelay(stepDelayMs, callbacks)
         }
 
         val finalPath = foundPath
