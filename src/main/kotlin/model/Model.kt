@@ -1,8 +1,11 @@
 package model
 
+import kotlinx.serialization.Serializable
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Cell state enum — drives all color decisions in the UI
 // ─────────────────────────────────────────────────────────────────────────────
+@Serializable
 enum class CellState {
     WALL,       // Gray  — impassable
     OPEN,       // Black — empty, not yet visited
@@ -17,12 +20,14 @@ enum class CellState {
 // ─────────────────────────────────────────────────────────────────────────────
 // Immutable value representing a single cell position
 // ─────────────────────────────────────────────────────────────────────────────
+@Serializable
 data class Cell(val row: Int, val col: Int)
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Immutable snapshot of the entire maze grid — this is what StateFlow emits.
 // Using a flat IntArray for maximum recomposition efficiency (avoids boxing).
 // ─────────────────────────────────────────────────────────────────────────────
+@Serializable
 data class MazeGrid(
     val rows: Int,
     val cols: Int,
@@ -75,15 +80,20 @@ data class MazeGrid(
 // ─────────────────────────────────────────────────────────────────────────────
 // Sealed result from a solver run
 // ─────────────────────────────────────────────────────────────────────────────
+@Serializable
 sealed class SolveResult {
+    @Serializable
     data class Solved(val path: List<Cell>) : SolveResult()
+    @Serializable
     object Unsolvable : SolveResult()
+    @Serializable
     object Cancelled : SolveResult()
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Benchmarking metrics captured per algorithm run
 // ─────────────────────────────────────────────────────────────────────────────
+@Serializable
 data class BenchmarkResult(
     val algorithmName: String,
     val totalWallTime: Long,           // ms — wall clock including animation delay

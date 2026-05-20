@@ -134,6 +134,31 @@ fun ControlPanel(
             BenchmarkSummaryCards(state.benchmarkResults.last())
         }
 
+        // ── Export ────────────────────────────────────────────────────────────
+        if (state.benchmarkResults.isNotEmpty()) {
+            HorizontalDivider(color = MazeColors.Border)
+            SectionLabel("DATA EXPORT")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                AppButton(
+                    text = "JSON",
+                    color = MazeColors.BtnNeutral,
+                    hoverColor = MazeColors.BtnNeutralHover,
+                    onClick = { utils.ExportUtils.exportToJson(state.benchmarkResults) },
+                    modifier = Modifier.weight(1f)
+                )
+                AppButton(
+                    text = "CSV",
+                    color = MazeColors.BtnNeutral,
+                    hoverColor = MazeColors.BtnNeutralHover,
+                    onClick = { utils.ExportUtils.exportToCsv(state.benchmarkResults) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+
         Spacer(Modifier.weight(1f))
 
         // ── Footer tip ────────────────────────────────────────────────────────
@@ -425,7 +450,8 @@ fun AppButton(
     color: Color,
     hoverColor: Color,
     onClick: () -> Unit,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier
 ) {
     val interaction = remember { MutableInteractionSource() }
     val isHovered by interaction.collectIsHoveredAsState()
@@ -436,7 +462,7 @@ fun AppButton(
     )
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(6.dp))
             .background(if (enabled) bgColor else MazeColors.SurfaceElevated)
