@@ -89,9 +89,15 @@ class MazeViewModel {
                 coroutineJobCounter.set(0)
                 val memBefore = withContext(Dispatchers.IO) { MemoryBenchmark.baseline() }
 
+                val benchmarkResults = mutableListOf<BenchmarkResult>()
+                val resultsMutex = kotlinx.coroutines.sync.Mutex()
+
                 val jobs = algorithms.map { type ->
                     val solver = solverRegistry[type]!!
                     launch(CoroutineName("Solver-${solver.name}")) {
+                        val individualJobCounter = AtomicInteger(0)
+                        val wallStart = System.currentTimeMillis()
+                        
                         val callbacks = SolverCallbacks(
                             onGridUpdate = { newGrid ->
                                 _appState.update { s -> 
@@ -101,15 +107,53 @@ class MazeViewModel {
                                 }
                             },
                             onLog = { /* No-op */ },
-                            onCoroutineJobLaunched = { coroutineJobCounter.incrementAndGet() }
+                            onCoroutineJobLaunched = { 
+                                individualJobCounter.incrementAndGet()
+                                coroutineJobCounter.incrementAndGet() 
+                            }
                         )
-                        solver.solve(initialMultiGrids[type]!!, state.stepDelayMs, callbacks, this)
+
+                        val calcStart = System.nanoTime()
+                        val result = try {
+                            solver.solve(initialMultiGrids[type]!!, state.stepDelayMs, callbacks, this)
+                        } catch (_: CancellationException) {
+                            SolveResult.Cancelled
+                        }
+                        val calcTimeMs = (System.nanoTime() - calcStart) / 1_000_000
+                        val wallEnd = System.currentTimeMillis()
+
+                        // Individual memory delta is hard in parallel, so we use a shared approximation or per-run GC
+                        // For parallel runs, individual delta is less reliable, but we can still estimate.
+                        val individualMemDelta = withContext(Dispatchers.IO) { MemoryBenchmark.delta(memBefore) / algorithms.size }
+
+                        val gridAfter = _appState.value.multiGrids[type]
+                        val pathLength = if (result is SolveResult.Solved) result.path.size else 0
+                        val cellsExplored = countExploredCells(gridAfter)
+
+                        val benchmark = BenchmarkRunner.buildResult(
+                            algorithmName = solver.name,
+                            wallStart = wallStart,
+                            wallEnd = wallEnd,
+                            calcTimeMs = calcTimeMs,
+                            memoryDeltaBytes = individualMemDelta,
+                            pathLength = pathLength,
+                            cellsExplored = cellsExplored,
+                            coroutineJobsLaunched = individualJobCounter.get(),
+                            result = result
+                        )
+
+                        resultsMutex.withLock {
+                            benchmarkResults.add(benchmark)
+                        }
                     }
                 }
                 
                 jobs.joinAll()
-                val memDelta = withContext(Dispatchers.IO) { MemoryBenchmark.delta(memBefore) }
-                _appState.update { it.copy(status = SolverStatus.SOLVED) }
+                val memDeltaTotal = withContext(Dispatchers.IO) { MemoryBenchmark.delta(memBefore) }
+                _appState.update { it.copy(
+                    status = SolverStatus.SOLVED,
+                    benchmarkResults = it.benchmarkResults + benchmarkResults
+                ) }
             }
         } else {
             val solver = solverRegistry[state.selectedAlgorithm] ?: return
