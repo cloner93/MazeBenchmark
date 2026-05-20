@@ -38,12 +38,6 @@ class MazeViewModel {
     private val _appState = MutableStateFlow(AppState())
     val appState: StateFlow<AppState> = _appState.asStateFlow()
 
-    private val _logLines = MutableSharedFlow<String>(
-        replay = 500,        // Log viewer can scroll back through 500 lines
-        extraBufferCapacity = 200
-    )
-    val logLines: SharedFlow<String> = _logLines.asSharedFlow()
-
     // ── Benchmarking counters ─────────────────────────────────────────────────
     private val coroutineJobCounter = AtomicInteger(0)
 
@@ -66,12 +60,8 @@ class MazeViewModel {
         cancelSolve()
         viewModelScope.launch(CoroutineName("NewMaze")) {
             val state = _appState.value
-            log("═══════════════════════════════════════════")
-            log("  Generating new ${state.mazeSize}×${state.mazeSize} maze (${state.mazeComplexity.displayName})…")
             val grid = MazeGenerator.generate(state.mazeSize, state.mazeComplexity)
             _appState.update { it.copy(grid = grid, status = SolverStatus.IDLE, benchmarkResults = emptyList(), multiGrids = emptyMap()) }
-            log("  Maze ready. Start=(${grid.start.row},${grid.start.col})  End=(${grid.end.row},${grid.end.col})")
-            log("═══════════════════════════════════════════")
         }
     }
 
@@ -96,7 +86,6 @@ class MazeViewModel {
             _appState.update { it.copy(multiGrids = initialMultiGrids, status = SolverStatus.SOLVING) }
             
             solveJob = viewModelScope.launch(CoroutineName("CompareAll")) {
-                log("🚀 Starting concurrent comparison of ${algorithms.size} algorithms...")
                 coroutineJobCounter.set(0)
                 val memBefore = withContext(Dispatchers.IO) { MemoryBenchmark.baseline() }
 
@@ -111,7 +100,7 @@ class MazeViewModel {
                                     s.copy(multiGrids = newMulti)
                                 }
                             },
-                            onLog = { msg -> log("[$type] $msg") },
+                            onLog = { /* No-op */ },
                             onCoroutineJobLaunched = { coroutineJobCounter.incrementAndGet() }
                         )
                         solver.solve(initialMultiGrids[type]!!, state.stepDelayMs, callbacks, this)
@@ -121,7 +110,6 @@ class MazeViewModel {
                 jobs.joinAll()
                 val memDelta = withContext(Dispatchers.IO) { MemoryBenchmark.delta(memBefore) }
                 _appState.update { it.copy(status = SolverStatus.SOLVED) }
-                log("🏁 Concurrent comparison finished. Total memory Δ: ${memDelta / 1024}KB")
             }
         } else {
             val solver = solverRegistry[state.selectedAlgorithm] ?: return
@@ -133,7 +121,6 @@ class MazeViewModel {
 
     fun selectAlgorithm(type: AlgorithmType) {
         _appState.update { it.copy(selectedAlgorithm = type) }
-        log("  Algorithm selected: ${type.displayName}")
     }
 
     fun setStepDelay(ms: Long) {
@@ -146,14 +133,12 @@ class MazeViewModel {
 
     fun setMazeComplexity(complexity: MazeComplexity) {
         _appState.update { it.copy(mazeComplexity = complexity) }
-        log("  Maze complexity set to: ${complexity.displayName}")
     }
 
     fun cancelSolve() {
         solveJob?.cancel()
         solveJob = null
         _appState.update { it.copy(status = SolverStatus.CANCELLED) }
-        log("⛔ Solve cancelled.")
     }
 
     fun shutdown() {
@@ -172,13 +157,12 @@ class MazeViewModel {
 
         // ── Memory baseline ───────────────────────────────────────────────────
         val memBefore = withContext(Dispatchers.IO) { MemoryBenchmark.baseline() }
-        log("  Memory baseline established: ${memBefore / 1024}KB used")
 
         val callbacks = SolverCallbacks(
             onGridUpdate = { newGrid ->
                 _appState.update { it.copy(grid = newGrid) }
             },
-            onLog = { msg -> log(msg) },
+            onLog = { /* No-op */ },
             onCoroutineJobLaunched = {
                 coroutineJobCounter.incrementAndGet()
             }
@@ -231,8 +215,6 @@ class MazeViewModel {
                 benchmarkResults = state.benchmarkResults + benchmark
             )
         }
-
-        log(benchmark.toLogBlock())
     }
 
     /** Strips PATH/HEAD/VISITED/SOLUTION colors, leaving only WALL/OPEN/START/END. */
@@ -255,11 +237,5 @@ class MazeViewModel {
             CellState.HEAD.ordinal, CellState.SOLUTION.ordinal
         )
         return grid.cells.count { it in counted }
-    }
-
-    private fun log(msg: String) {
-        viewModelScope.launch(CoroutineName("Log")) {
-            _logLines.emit(msg)
-        }
     }
 }

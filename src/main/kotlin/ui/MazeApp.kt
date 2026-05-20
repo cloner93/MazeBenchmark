@@ -41,16 +41,6 @@ fun MazeApp(viewModel: MazeViewModel) {
 
     val appState by viewModel.appState.collectAsState()
 
-    // Log lines accumulated in a snapshot list — avoids re-collecting the entire list
-    val logLines = remember { androidx.compose.runtime.snapshots.SnapshotStateList<String>() }
-    LaunchedEffect(Unit) {
-        viewModel.logLines.collect { line ->
-            logLines.add(line)
-            // Cap at 1000 lines to prevent unbounded memory growth
-            if (logLines.size > 1000) logLines.removeAt(0)
-        }
-    }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -97,15 +87,6 @@ fun MazeApp(viewModel: MazeViewModel) {
                     .fillMaxHeight()
             )
         }
-
-        // ── Bottom — Log viewer ───────────────────────────────────────────────
-        LogViewer(
-            lines = logLines,
-            onClear = { logLines.clear() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-        )
     }
 }
 
