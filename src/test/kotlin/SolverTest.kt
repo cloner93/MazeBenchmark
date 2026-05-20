@@ -23,7 +23,8 @@ class SolverTest {
     private val callbacks = SolverCallbacks(
         onGridUpdate = {},
         onLog = {},
-        onCoroutineJobLaunched = {}
+        onCoroutineJobLaunched = {},
+        checkPause = {}
     )
 
     @Test
