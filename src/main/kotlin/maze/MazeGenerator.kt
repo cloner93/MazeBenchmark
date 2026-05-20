@@ -2,6 +2,7 @@ package maze
 
 import model.Cell
 import model.CellState
+import model.MazeComplexity
 import model.MazeGrid
 import kotlin.random.Random
 
@@ -12,20 +13,19 @@ import kotlin.random.Random
  * Cells at even (row, col) positions are "room" cells; odd positions remain walls
  * unless carved through. This guarantees perfect mazes (exactly one path between
  * any two reachable rooms) by construction.
- *
- * After generation a configurable probability causes the end-cell to be sealed,
- * producing an unsolvable maze — this tests how algorithms handle dead ends.
  */
 object MazeGenerator {
 
-    /** Probability (0.0–1.0) that a generated maze will be intentionally unsolvable. */
-    private const val UNSOLVABLE_PROBABILITY = 0.25
-
     /**
      * @param size   The outer dimension of the grid (must be odd for correct carving).
+     * @param complexity The desired maze complexity (0, 1, or multiple solutions).
      * @param random Seed-able random for reproducibility in tests.
      */
-    fun generate(size: Int, random: Random = Random): MazeGrid {
+    fun generate(
+        size: Int,
+        complexity: MazeComplexity = MazeComplexity.SINGLE_PATH,
+        random: Random = Random
+    ): MazeGrid {
         // Snap to odd size so carving works correctly
         val dim = if (size % 2 == 0) size + 1 else size
 
@@ -67,9 +67,17 @@ object MazeGenerator {
         set(start.row, start.col, CellState.START)
         set(end.row,   end.col,   CellState.END)
 
-        // ── Optionally seal the maze to make it unsolvable ────────────────────
-        if (random.nextFloat() < UNSOLVABLE_PROBABILITY) {
-            sealAroundCell(cells, dim, end)
+        // ── Handle complexity ────────────────────────────────────────────────
+        when (complexity) {
+            MazeComplexity.UNSOLVABLE -> {
+                sealAroundCell(cells, dim, end)
+            }
+            MazeComplexity.MULTIPLE_PATHS -> {
+                addLoops(cells, dim, random)
+            }
+            MazeComplexity.SINGLE_PATH -> {
+                // Standard perfect maze — no changes needed
+            }
         }
 
         return MazeGrid(
@@ -82,9 +90,32 @@ object MazeGenerator {
     }
 
     /**
+     * Finds walls that separate two open areas and removes a subset of them
+     * to create loops (turning the tree into a graph).
+     */
+    private fun addLoops(cells: IntArray, dim: Int, random: Random) {
+        // Scan internal cells (skipping outer boundary)
+        for (r in 1 until dim - 1) {
+            for (c in 1 until dim - 1) {
+                val idx = r * dim + c
+                if (cells[idx] == CellState.WALL.ordinal) {
+                    // Check if it's a "thin" wall between two OPEN cells
+                    val hOpen = cells[idx - 1] == CellState.OPEN.ordinal && 
+                               cells[idx + 1] == CellState.OPEN.ordinal
+                    val vOpen = cells[idx - dim] == CellState.OPEN.ordinal && 
+                               cells[idx + dim] == CellState.OPEN.ordinal
+                    
+                    // 15% chance to break such a wall
+                    if ((hOpen || vOpen) && random.nextFloat() < 0.15f) {
+                        cells[idx] = CellState.OPEN.ordinal
+                    }
+                }
+            }
+        }
+    }
+
+    /**
      * Walls off all open neighbours of [target], making it unreachable.
-     * We specifically block the WALL cells adjacent to the target room cell
-     * so the carving passages leading into it are closed.
      */
     private fun sealAroundCell(cells: IntArray, dim: Int, target: Cell) {
         val directions = listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)
