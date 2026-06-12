@@ -2,8 +2,6 @@ package ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -98,7 +96,6 @@ fun MazeApp(viewModel: MazeViewModel) {
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .verticalScroll(rememberScrollState())
                     )
 
                     // Benchmark table (side by side with control panel in narrow mode if space allows, 

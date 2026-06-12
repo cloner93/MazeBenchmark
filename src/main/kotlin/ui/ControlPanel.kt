@@ -9,7 +9,9 @@ import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -40,10 +42,12 @@ fun ControlPanel(
     onSizeChanged: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val scrollState = rememberScrollState()
     Column(
         modifier = modifier
             .background(MazeColors.Surface, RoundedCornerShape(8.dp))
             .border(1.dp, MazeColors.Border, RoundedCornerShape(8.dp))
+            .verticalScroll(scrollState)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -187,8 +191,6 @@ fun ControlPanel(
                 )
             }
         }
-
-        Spacer(Modifier.weight(1f))
 
         // ── Footer tip ────────────────────────────────────────────────────────
         Text(

@@ -64,8 +64,8 @@ class BidirectionalBFSSolver : MazeSolver {
                     }
                 }
                 // Heads
-                startQueue.lastOrNull()?.let { if (it != grid.start && it != grid.end) updates += it to CellState.HEAD }
-                endQueue.lastOrNull()?.let { if (it != grid.end && it != grid.start) updates += it to CellState.HEAD }
+                startQueue.peekLast()?.let { if (it != grid.start && it != grid.end) updates += it to CellState.HEAD }
+                endQueue.peekLast()?.let { if (it != grid.end && it != grid.start) updates += it to CellState.HEAD }
 
                 currentGrid = currentGrid.withCells(updates)
                 callbacks.onGridUpdate(currentGrid)
